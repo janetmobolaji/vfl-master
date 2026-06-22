@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./assets/style.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png">
+    <link rel="manifest" href="./assets/site.webmanifest">
+    
+    <title>VFL Master - Games</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-sm bg-nav">
+        <a class="navbar-brand" href="#"><h3>VFL Master</h3></a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="collapsibleNavbar">
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="./">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="./games.html">Games</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="./full.html">Games_V2</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="./runs.html">Runs</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="./history.html">History</a>
+                </li>    
+            </ul>
+        </div>  
+    </nav>
+    <div class="main-content">
+        <!-- Body Content will render here -->
+        <div class="row justify-content-between align-items-end">
+            <div class="col-auto ">
+                <h4>Teams</h4>
+            </div>
+            <div class="col-auto m-auto">
+                <h6>Last Updated: </h6><span id="lastUpdated"></span>
+            </div>
+            <div class="col-auto">
+                <div class="form-inline">
+                    <div class="form-group mx-sm-3 mb-2">
+                      <label for="seasonID" class="sr-only">Season ID</label>
+                      <input type="number" class="form-control" id="seasonID" placeholder="Update Season ID">
+                    </div>
+                    <button type="submit" class="btn bg-nav mb-2" onclick="updateSeason()">Update</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gamesTable">
+            <hr/>
+            <div class="d-flex justify-content-center">
+                <div class="spinner-grow" style="width: 200px; height: 200px;" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+            </div>
+            <h2 style="text-align: center; margin-top: 10px">Loading...</h2>
+        </div>
+        <div id="emptyTable" class="d-none">
+            <hr/>
+            <img src="./assets/image.png"  width="400px"/>
+            <h2 class="mt-3">No Record Found!!!</h2>
+        </div>
+    </div>
+
+
+
+    <footer>
+        <h2>VFL Master - Abjmobolaji</h2>
+        <p>Copyright &copy; 2021</p>
+    </footer>
+
+
+    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="./assets/script.js"></script>
+
+    <script>
+        const url = getURL()+"games";
+        var notifyArr = [];
+        $( document ).ready(function() {
+            fetchGameRecords(url);
+        });
+
+        setInterval(function(){ 
+            fetchGameRecords(url);
+        }, 165000);
+
+        // Fetch Records
+        function fetchGameRecords(url) {
+            // console.log(url)
+            $.ajax({
+                    url: url,
+                    type: 'GET',
+                    dataType: 'json', // added data type
+                    success: function(res) {
+                        if(res.status == "success") {
+                            displayGamesTable(res.data);
+                            // console.log(res.data);
+                        }
+                        else displayEmpty("gamesTable");
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        displayEmpty("gamesTable");
+                    }
+                });
+        }
+
+        // Update Season ID
+        function updateSeason() {
+            let password = prompt("Enter Password: ");
+            if(btoa(password) !== "MXR3bzNmb3Vy")  {
+                alert("Wrong password!!!");
+                return;
+            }
+            let seasonId = parseInt($("#seasonID").val());
+
+            if(!seasonId || Number.isNaN(seasonId)) {
+                alert("Invalid Season ID");
+                return;
+            }
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: {
+                    "seasonID": seasonId
+                },
+                dataType: 'json', // added data type
+                success: function(res) {
+                    document.getElementById("seasonID").value = "";
+                    alert("Season Value Updated!");
+                    fetchGameRecords(url);
+                },
+                error: function (xhr, ajaxOptions, thrownError) {
+                   alert("Something went wrong!!!");
+                }
+            });
+        }
+
+        // Display Table
+        function displayGamesTable(result) {
+            $("#emptyTable").addClass("d-none");
+                        
+            let html = `
+                <table class="table table-striped">
+                    <thead class="bg-nav">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Team Name</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Link</th>
+                        <th scope="col" class="d-none d-lg-table-cell d-xl-table-cell">Last 5 Games</th>
+                    </tr>
+                    </thead>
+                    <tbody>`;
+            // Content
+            let counter = 0;
+            for(let i = 0; i < result.length; i++) {
+                html += displayTR(result[i].data1, ++counter);
+                html += displayTR(result[i].data2, ++counter);
+            }
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            $('#gamesTable').html(html).promise().done(function(){
+                const d = new Date();
+                let text = d.toLocaleTimeString();
+                document.getElementById("lastUpdated").innerHTML = text;
+
+                const pageURL = "https://vflmasters.tk/games.html";
+                if(notifyArr.length) {
+                    let notifyData = notifyArr.join(" \n ");
+                    showNotification(notifyData, pageURL);
+                }
+            });
+        }
+
+        // Display tr
+        function displayTR(data, i) {
+            let html;
+            if(data.status) {
+                notifyArr.push(`${data.teamName} - ${data.run[0]}`);
+                html = `<tr>
+                            <th scope="row">${i}</th>
+                            <td>${data.teamName}</td>
+                            <td><span class="badge badge-success">Open</span></td>                            
+                            <td class="make-bold">${data.run[0]}</td>
+                            <td><a class="btn btn-success gameLink" href="${data.url}" target="_blank" role="button">Live</a></td>
+                            <td class="d-none d-lg-table-cell d-xl-table-cell">${data.run.join(", ")}</td>                        
+                        </tr>`;
+            } else {
+                html = `<tr>
+                            <th scope="row">${i}</th>
+                            <td>${data.teamName}</td>
+                            <td><span class="badge badge-danger">Closed</span></td>
+                            <td class="make-bold">----</td>
+                            <td><button class="btn btn-danger gameLink" disabled>Wait</button></td>
+                            <td class="d-none d-lg-table-cell d-xl-table-cell">${data.run.join(", ")}</td>
+                        </tr>`;
+            }
+            return html;
+        }
+
+    </script>
+
+    <script>    
+        // Desktop Notifications
+        function checkNotification() {
+            // console.log(Notification.permission)
+            if(Notification && Notification.permission === "granted") {
+                // showNotification()
+            } else if(Notification && Notification.permission !== "denied") { 
+                Notification.requestPermission().then(permission => {
+                    if(permission === "granted") {
+                        // showNotification();
+                    } else {
+                        alert("Notifications not enabled!!!");
+                    }
+                })
+            }
+        }
+        /* function checkNotification() {
+            if(Notification && Notification.permission === "granted") {
+                showNotification()
+            } else if(Notification && Notification.permission !== "denied") { 
+                Notification.requestPermission().then(permission => {
+                    console.log(permission)
+                })
+            }
+        } */
+        checkNotification();
+
+        function showNotification(data = "No new update yet!!!", url = "http://localhost:3000/") {
+            // console.log("Yes");
+            const notification = new Notification(`VFL Master - ${Date.now()}`, {
+                body: data,
+                icon: "./assets/logo.png"
+            })
+
+            notification.onclick = (e) => {
+                window.location.href = url;
+            }
+        }
+    </script>
+</body>
+</html>
